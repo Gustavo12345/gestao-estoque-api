@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestão de Estoque</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo__conteudo">
+      <h1 class="topo__titulo">Gestão de estoque</h1>
+      <p id="status-api" class="status" role="status" data-estado="verificando">Verificando API…</p>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <nav class="abas" aria-label="Seções">
+      <button class="aba" id="aba-produtos" type="button" role="tab" aria-selected="true" aria-controls="painel-produtos">Produtos</button>
+      <button class="aba" id="aba-categorias" type="button" role="tab" aria-selected="false" aria-controls="painel-categorias">Categorias</button>
+    </nav>
+
+    <!-- PRODUTOS -->
+    <section id="painel-produtos" class="painel" role="tabpanel" aria-labelledby="aba-produtos">
+      <div class="barra">
+        <label class="busca">
+          <span class="sr-only">Buscar produto</span>
+          <input id="busca-produto" type="search" placeholder="Buscar por nome ou categoria">
+        </label>
+        <button id="btn-novo-produto" class="btn btn--primario" type="button">Novo produto</button>
+      </div>
+
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th scope="col" class="num">ID</th>
+              <th scope="col">Produto</th>
+              <th scope="col">Categoria</th>
+              <th scope="col" class="num">Preço</th>
+              <th scope="col" class="num">Estoque</th>
+              <th scope="col">Cadastrado em</th>
+              <th scope="col" class="acoes-col"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-produtos"></tbody>
+        </table>
+      </div>
+      <p id="vazio-produtos" class="vazio" hidden></p>
+    </section>
+
+    <!-- CATEGORIAS -->
+    <section id="painel-categorias" class="painel" role="tabpanel" aria-labelledby="aba-categorias" hidden>
+      <div class="barra">
+        <p class="barra__texto">Cada produto pertence a uma categoria. Uma categoria só pode ser excluída quando não tem produtos.</p>
+        <button id="btn-nova-categoria" class="btn btn--primario" type="button">Nova categoria</button>
+      </div>
+
+      <div class="tabela-wrap tabela-wrap--estreita">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th scope="col" class="num">ID</th>
+              <th scope="col">Categoria</th>
+              <th scope="col" class="num">Produtos</th>
+              <th scope="col" class="acoes-col"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-categorias"></tbody>
+        </table>
+      </div>
+      <p id="vazio-categorias" class="vazio" hidden></p>
+    </section>
+  </main>
+
+  <!-- Formulário de produto -->
+  <dialog id="dlg-produto" class="dialogo" aria-labelledby="dlg-produto-titulo">
+    <form id="form-produto" novalidate>
+      <h2 id="dlg-produto-titulo" class="dialogo__titulo">Novo produto</h2>
+      <p id="erro-geral-produto" class="erro-geral" role="alert" hidden></p>
+
+      <div class="campo">
+        <label for="p-nome">Nome</label>
+        <input id="p-nome" name="nome" type="text" maxlength="100" autocomplete="off" required>
+        <p class="campo__erro" id="erro-p-nome" role="alert"></p>
+      </div>
+
+      <div class="campo-linha">
+        <div class="campo">
+          <label for="p-preco">Preço (R$)</label>
+          <input id="p-preco" name="preco" type="number" step="0.01" min="0" inputmode="decimal" required>
+          <p class="campo__erro" id="erro-p-preco" role="alert"></p>
+        </div>
+        <div class="campo">
+          <label for="p-estoque">Quantidade em estoque</label>
+          <input id="p-estoque" name="quantidadeEstoque" type="number" step="1" min="0" inputmode="numeric" required>
+          <p class="campo__erro" id="erro-p-estoque" role="alert"></p>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="p-categoria">Categoria</label>
+        <select id="p-categoria" name="categoriaId" required></select>
+        <p class="campo__erro" id="erro-p-categoria" role="alert"></p>
+      </div>
+
+      <div class="dialogo__acoes">
+        <button type="button" class="btn" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn--primario" id="btn-salvar-produto">Salvar produto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Formulário de categoria -->
+  <dialog id="dlg-categoria" class="dialogo" aria-labelledby="dlg-categoria-titulo">
+    <form id="form-categoria" novalidate>
+      <h2 id="dlg-categoria-titulo" class="dialogo__titulo">Nova categoria</h2>
+      <p id="erro-geral-categoria" class="erro-geral" role="alert" hidden></p>
+
+      <div class="campo">
+        <label for="c-nome">Nome da categoria</label>
+        <input id="c-nome" name="nome" type="text" maxlength="60" autocomplete="off" required>
+        <p class="campo__erro" id="erro-c-nome" role="alert"></p>
+      </div>
+
+      <div class="dialogo__acoes">
+        <button type="button" class="btn" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn--primario" id="btn-salvar-categoria">Salvar categoria</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirmação de exclusão -->
+  <dialog id="dlg-confirmar" class="dialogo dialogo--estreito" aria-labelledby="dlg-confirmar-titulo">
+    <form method="dialog" id="form-confirmar">
+      <h2 id="dlg-confirmar-titulo" class="dialogo__titulo">Excluir registro</h2>
+      <p id="dlg-confirmar-texto"></p>
+      <div class="dialogo__acoes">
+        <button type="button" class="btn" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn--perigo" id="btn-confirmar-exclusao" value="ok">Excluir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

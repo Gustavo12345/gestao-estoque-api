@@ -1,0 +1,68 @@
+### ===== CATEGORIAS =====
+
+### Listar categorias
+GET http://localhost:8080/api/categorias
+
+### Buscar categoria
+GET http://localhost:8080/api/categorias/1
+
+### Criar categoria
+POST http://localhost:8080/api/categorias
+Content-Type: application/json
+
+{ "nome": "Acessórios" }
+
+### Renomear categoria
+PUT http://localhost:8080/api/categorias/5
+Content-Type: application/json
+
+{ "nome": "Acessórios gamer" }
+
+### Excluir categoria (409 se houver produtos vinculados)
+DELETE http://localhost:8080/api/categorias/1
+
+### ===== PRODUTOS =====
+
+### Listar produtos (com a categoria aninhada)
+GET http://localhost:8080/api/produtos
+
+### Buscar produto
+GET http://localhost:8080/api/produtos/1
+
+### Criar produto
+POST http://localhost:8080/api/produtos
+Content-Type: application/json
+
+{ "nome": "Headset USB", "preco": 159.90, "quantidadeEstoque": 8, "categoriaId": 1 }
+
+### Atualizar produto
+PUT http://localhost:8080/api/produtos/1
+Content-Type: application/json
+
+{ "nome": "Teclado Mecânico RGB", "preco": 229.90, "quantidadeEstoque": 10, "categoriaId": 1 }
+
+### Excluir produto
+DELETE http://localhost:8080/api/produtos/1
+
+### ===== ERROS ESPERADOS =====
+
+### 400 - campos inválidos
+POST http://localhost:8080/api/produtos
+Content-Type: application/json
+
+{ "nome": "", "preco": 0, "quantidadeEstoque": -1 }
+
+### 400 - categoria inexistente
+POST http://localhost:8080/api/produtos
+Content-Type: application/json
+
+{ "nome": "Produto Teste", "preco": 10, "quantidadeEstoque": 1, "categoriaId": 999 }
+
+### 404 - produto inexistente
+GET http://localhost:8080/api/produtos/999
+
+### 409 - categoria duplicada
+POST http://localhost:8080/api/categorias
+Content-Type: application/json
+
+{ "nome": "Periféricos" }
